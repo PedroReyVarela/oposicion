@@ -35,8 +35,13 @@ jobs:
       # misma firma siempre, asi el apk nuevo se instala encima sin perder el progreso
       - name: Firma fija
         run: |
-          mkdir -p ~/.android
-          cp recursos/debug.keystore ~/.android/debug.keystore
+          cat >> android/app/build.gradle <<'FIN'
+
+          android.signingConfigs.debug.storeFile = rootProject.file('../recursos/debug.keystore')
+          android.signingConfigs.debug.storePassword = 'android'
+          android.signingConfigs.debug.keyAlias = 'androiddebugkey'
+          android.signingConfigs.debug.keyPassword = 'android'
+          FIN
 
       - name: Compilar
         working-directory: android
@@ -44,6 +49,12 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk ../test-aux-adm.apk
+
+      - name: Comprobar firma
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/apksigner verify --print-certs test-aux-adm.apk | tee firma.txt
+          grep -qi "741bdf7eb6352f76a23eded504ef6484b110179f53907ff22c8042619d7d9e0d" firma.txt
 
       - uses: actions/upload-artifact@v4
         with:
