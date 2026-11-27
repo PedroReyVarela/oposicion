@@ -1,8 +1,8 @@
 // cache de la app para usarla sin conexion
-var VERSION = 'test-aux-v1';
+var VERSION = 'test-aux-v2';
 var ARCHIVOS = [
   './', 'index.html', 'preguntas.json', 'manifest.webmanifest',
-  'icon-192.png', 'icon-512.png', 'icon-maskable.png',
+  'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png',
   'fonts/inter-latin-400-normal.woff2', 'fonts/inter-latin-500-normal.woff2', 'fonts/inter-latin-600-normal.woff2',
   'fonts/space-grotesk-latin-500-normal.woff2', 'fonts/space-grotesk-latin-600-normal.woff2'
 ];
