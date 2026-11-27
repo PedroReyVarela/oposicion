@@ -47,7 +47,13 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          # si maven devuelve error por saturacion se reintenta
+          for intento in 1 2 3; do
+            ./gradlew assembleDebug --no-daemon && break
+            if [ $intento = 3 ]; then exit 1; fi
+            echo "fallo en el intento $intento, reintentando en 60 s"
+            sleep 60
+          done
           cp app/build/outputs/apk/debug/app-debug.apk ../test-aux-adm.apk
 
       - name: Comprobar firma
