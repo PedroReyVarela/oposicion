@@ -1,0 +1,58 @@
+name: Compilar APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Instalar Capacitor
+        run: npm ci
+
+      - name: Crear proyecto Android
+        run: |
+          npx cap add android
+          cp -r recursos/android-res/* android/app/src/main/res/
+          npx cap sync android
+
+      # misma firma siempre, asi el apk nuevo se instala encima sin perder el progreso
+      - name: Firma fija
+        run: |
+          mkdir -p ~/.android
+          cp recursos/debug.keystore ~/.android/debug.keystore
+
+      - name: Compilar
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../test-aux-adm.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-aux-adm-apk
+          path: test-aux-adm.apk
+
+      - name: Publicar en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ultima --yes --cleanup-tag || true
+          gh release create ultima test-aux-adm.apk --title "Test Aux. Adm. (build ${{ github.run_number }})" --notes "APK generado automaticamente desde el commit ${{ github.sha }}."

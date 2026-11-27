@@ -1,0 +1,8 @@
+{
+  "appId": "es.pedrorey.testoposiciones",
+  "appName": "Test Aux. Adm.",
+  "webDir": "docs",
+  "android": {
+    "backgroundColor": "#dff1f7"
+  }
+}

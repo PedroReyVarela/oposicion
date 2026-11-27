@@ -1,0 +1,16 @@
+{
+  "name": "test-oposiciones",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App de test tipo examen para Pedro y Diana",
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3"
+  }
+}
