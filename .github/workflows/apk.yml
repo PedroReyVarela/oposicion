@@ -8,9 +8,28 @@ on:
 permissions:
   contents: write
 
+# si hay dos push seguidos solo cuenta el ultimo
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
 jobs:
   apk:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - apk: test-aux-adm.apk
+            id: es.pedrorey.testoposiciones
+            nombre: Test Aux. Adm.
+            web: docs
+            res: android-res
+          - apk: test-celador.apk
+            id: es.pedrorey.testcelador
+            nombre: Test Celador
+            web: docs/celador
+            res: android-res-celador
     steps:
       - uses: actions/checkout@v4
 
@@ -26,11 +45,25 @@ jobs:
       - name: Instalar Capacitor
         run: npm ci
 
+      - name: Configurar la app
+        run: |
+          cat > capacitor.config.json <<FIN
+          {
+            "appId": "${{ matrix.id }}",
+            "appName": "${{ matrix.nombre }}",
+            "webDir": "${{ matrix.web }}",
+            "android": { "backgroundColor": "#dff1f7" }
+          }
+          FIN
+          cat capacitor.config.json
+
       - name: Crear proyecto Android
         run: |
           npx cap add android
-          cp -r recursos/android-res/* android/app/src/main/res/
+          cp -r recursos/${{ matrix.res }}/* android/app/src/main/res/
           npx cap sync android
+          # la app de auxiliar no necesita llevar dentro la de celador
+          rm -rf android/app/src/main/assets/public/celador
 
       # misma firma siempre, asi el apk nuevo se instala encima sin perder el progreso
       - name: Firma fija
@@ -54,22 +87,33 @@ jobs:
             echo "fallo en el intento $intento, reintentando en 60 s"
             sleep 60
           done
-          cp app/build/outputs/apk/debug/app-debug.apk ../test-aux-adm.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../${{ matrix.apk }}
 
       - name: Comprobar firma
         run: |
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          $BT/apksigner verify --print-certs test-aux-adm.apk | tee firma.txt
+          $BT/apksigner verify --print-certs ${{ matrix.apk }} | tee firma.txt
           grep -qi "741bdf7eb6352f76a23eded504ef6484b110179f53907ff22c8042619d7d9e0d" firma.txt
 
       - uses: actions/upload-artifact@v4
         with:
-          name: test-aux-adm-apk
-          path: test-aux-adm.apk
+          name: ${{ matrix.apk }}
+          path: ${{ matrix.apk }}
+
+  publicar:
+    needs: apk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: apks
+          merge-multiple: true
 
       - name: Publicar en Releases
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
+          ls -la apks
           gh release delete ultima --yes --cleanup-tag || true
-          gh release create ultima test-aux-adm.apk --title "Test Aux. Adm. (build ${{ github.run_number }})" --notes "APK generado automaticamente desde el commit ${{ github.sha }}."
+          gh release create ultima apks/test-aux-adm.apk apks/test-celador.apk --title "Apps de test (build ${{ github.run_number }})" --notes "APK generados automaticamente desde el commit ${{ github.sha }}. test-aux-adm.apk es Auxiliar Administrativo y test-celador.apk es Celador/a."

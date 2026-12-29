@@ -1,5 +1,6 @@
 // cache de la app para usarla sin conexion
-var VERSION = 'test-aux-v2';
+var PREFIJO = 'test-aux-';
+var VERSION = PREFIJO + 'v3';
 var ARCHIVOS = [
   './', 'index.html', 'preguntas.json', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png',
@@ -13,7 +14,7 @@ self.addEventListener('install', function (e) {
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (claves) {
-    return Promise.all(claves.filter(function (k) { return k !== VERSION; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(claves.filter(function (k) { return k.indexOf(PREFIJO) === 0 && k !== VERSION; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 

@@ -1,6 +1,11 @@
-# Test Auxiliar Administrativo
+# Apps de test para oposiciones del SCS
 
-App de preguntas tipo test para estudiar la oposición de Auxiliar Administrativo del SCS. Tiene dos perfiles, Pedro y Diana, y cada uno lleva su progreso por separado. Las 300 preguntas vienen del listado definitivo de la estabilización 2022 y están agrupadas en 19 temas.
+Aquí hay dos apps de preguntas tipo test, las dos con perfiles para Pedro y Diana y el progreso de cada uno por separado:
+
+- **Auxiliar Administrativo**, en la carpeta `docs`: 300 preguntas del listado definitivo de la estabilización 2022, en 19 temas.
+- **Celador/a**, en la carpeta `docs/celador`: 300 preguntas del listado definitivo de la estabilización 2022, en 14 temas.
+
+En el iPhone o desde Chrome se instalan desde `https://pedroreyvarela.github.io/oposicion/` (auxiliar) y `https://pedroreyvarela.github.io/oposicion/celador/` (celador). Los APK salen en Releases como `test-aux-adm.apk` y `test-celador.apk`.
 
 Funciona sin conexión. Todo va dentro (preguntas, fuentes e iconos), así que una vez instalada no necesita Internet. El progreso se guarda en el propio móvil.
 
@@ -23,7 +28,7 @@ En el móvil abro esa dirección en Chrome, menú de los tres puntos y "Instalar
 
 ## Opción 2: el APK
 
-Con el mismo `git push` se lanza solo el flujo `.github/workflows/apk.yml`, que compila el APK en los servidores de GitHub. Tarda unos 5 minutos. Cuando acaba, el APK está en la pestaña Releases del repo como `test-aux-adm.apk` (release "ultima").
+Con el mismo `git push` se lanza solo el flujo `.github/workflows/apk.yml`, que compila el APK en los servidores de GitHub. Tarda unos 5 minutos. Cuando acaba, los dos APK están en la pestaña Releases del repo (release "ultima").
 
 Lo descargo desde el móvil, lo abro y Android pide permiso para instalar apps de origen desconocido. Se lo doy a Chrome o al gestor de archivos y listo.
 
@@ -33,6 +38,6 @@ Si el flujo falla, en la pestaña Actions se ve el paso exacto que ha dado error
 
 ## Si cambio las preguntas
 
-Las preguntas están en `docs/preguntas.json`, cada una como `[enunciado, [A, B, C, D], índice de la correcta]`. Los temas son rangos de preguntas y están en `docs/index.html`, se encuentran buscando `const TEMAS`.
+Las preguntas están en `docs/preguntas.json` (y en `docs/celador/preguntas.json` las de celador), cada una como `[enunciado, [A, B, C, D], índice de la correcta]`. Los temas son rangos de preguntas y están en el `index.html` de cada app, se encuentran buscando `const TEMAS`.
 
-Después de tocar algo subo `VERSION` en `docs/sw.js` (por ejemplo `test-aux-v2`) para que la versión instalada desde Chrome se actualice, y hago push.
+Después de tocar algo subo `VERSION` en el `sw.js` de esa app (por ejemplo de `v3` a `v4`) para que la versión instalada desde Chrome se actualice, y hago push.
